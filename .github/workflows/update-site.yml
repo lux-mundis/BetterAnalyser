@@ -1,0 +1,49 @@
+name: Update site
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"   # every 4 hours
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["history/**", "**.md"]
+
+permissions:
+  contents: write            # saves the prediction log
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-site
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main          # a queued run must start from the newest prediction log
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+      - run: python -m betteranalyser update
+      - name: Save prediction log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/predictions.csv
+          git diff --cached --quiet || { git commit -m "Update prediction log" && git pull --rebase && git push; }
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4

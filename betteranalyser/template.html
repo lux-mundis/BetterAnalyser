@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BetterAnalyser</title>
+<meta name="description" content="Football and NHL match probabilities, compared with bookmakers and graded in public.">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#17211d;--mute:#5b6963;--line:#d9e0dc;--h:#14624a;--d:#c9d2cd;--a:#d9822b;--on-d:#26332d;--on-a:#1d1206;--no:#a83232;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101614;--card:#18211d;--ink:#e6ece9;--mute:#9aaba3;--line:#2b3832;--h:#1f7d5f;--d:#46554e;--a:#e0953f;--on-d:#eef3f0;--no:#ee8b8b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main,.top{max-width:60rem;margin:auto;padding:0 1rem}
+.top{padding-top:2rem}
+h1{font-size:1.6rem;margin:0;letter-spacing:-.02em}
+h2{font-size:1.25rem;margin:2.75rem 0 .5rem}h3{margin:1.5rem 0 .25rem;font-size:1.05rem}
+p{max-width:42rem;margin:.4rem 0}.top p,.match header p,small{color:var(--mute)}
+nav{display:flex;gap:1.25rem;margin-top:1rem}a{color:inherit;text-underline-offset:.25em}
+.filter{display:flex;gap:.5rem;margin:1rem 0}
+button{font:inherit;padding:.35rem .9rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.match{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;margin:.6rem 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.75rem 1.5rem}
+.match h3{margin:0}.match i{color:var(--mute);font-weight:400}.match header p{margin:.1rem 0;font-size:.875rem}
+.barrow{display:grid;grid-template-columns:5.6rem 1fr;align-items:center;font-size:.8rem;margin-bottom:.35rem}
+.bar{display:flex;gap:2px;border-radius:4px;overflow:hidden}
+.bar span{flex-basis:0;min-width:1.6rem;padding:.15rem .4rem;font-variant-numeric:tabular-nums}
+.bar .h{background:var(--h);color:#fff}.bar .d{background:var(--d);color:var(--on-d)}.bar .a{background:var(--a);color:var(--on-a);text-align:right}
+.book .bar span{padding-block:0}.book{color:var(--mute)}
+dl{margin:0}.match dl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem 2rem;border-top:1px solid var(--line);padding-top:.7rem}
+dt{font-size:.8rem;color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}dd small{font-weight:400}
+.key span{display:inline-block;width:.75rem;height:.75rem;border-radius:2px;margin:0 .35rem 0 .9rem}.key span:first-child{margin-left:0}
+.key{font-size:.875rem;color:var(--mute)}
+.warn{border:1px solid var(--a);border-radius:8px;padding:.75rem 1rem;background:var(--card);max-width:none}
+.empty{color:var(--mute)}[hidden]{display:none!important}
+.tiles{display:flex;flex-wrap:wrap;gap:1rem 3rem;margin:1rem 0}.tiles dd{font-size:1.5rem}.tiles p{margin:0;font-size:.875rem;color:var(--mute)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.45rem .8rem .45rem 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+.yes{color:var(--h);font-weight:600}.no{color:var(--no)}
+@media(prefers-color-scheme:dark){.yes{color:#6fcfae}}
+footer{margin:3rem 0 2rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--mute);font-size:.875rem}
+@media(max-width:40rem){.match{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>BetterAnalyser</h1>
+<p>Football and NHL match probabilities, next to what bookmakers think. Updated <time datetime="{{UPDATED}}">{{UPDATED_TEXT}}</time>.</p>
+<nav><a href="#upcoming">Upcoming</a><a href="#record">Track record</a><a href="#tested">How good is it?</a></nav>
+</div>
+<main>
+<section id="upcoming">
+<h2>Upcoming matches</h2>
+<p class="warn"><strong>Not betting tips.</strong> Tested on past football seasons: {{BETS}} {{ADVICE}}</p>
+<div class="filter" role="group" aria-label="Sport"><button aria-pressed="true" data-f="">All</button><button aria-pressed="false" data-f="football">Football</button><button aria-pressed="false" data-f="hockey">NHL</button></div>
+<p class="key"><span style="background:var(--h)"></span>Home win<span style="background:var(--d)"></span>Draw<span style="background:var(--a)"></span>Away win, in %. NHL includes overtime.</p>
+{{MATCHES}}
+</section>
+<section id="record">
+<h2>Track record</h2>
+<p>Every prediction is saved before the match starts, then graded.</p>
+{{RECORD}}
+</section>
+<section id="tested">
+<h2>How good is it?</h2>
+<p>Each past match was predicted using only earlier matches. “Error” is log loss: lower is better. “Average” means always quoting how often the result happens overall.</p>
+{{BACKTEST}}
+<h3>How it works</h3>
+<p>Each team gets attack and defence ratings from about three years of results, with recent matches counting more. Football also uses shots on target, and separate ratings for corners and yellow cards, including the referee where known. It does not know about injuries, line-ups or motivation.</p>
+</section>
+<footer>Data: football-data.co.uk and the NHL. Statistics, not betting advice. 18+. If gambling stops being fun, <a href="https://www.begambleaware.org">get help</a>.</footer>
+</main>
+<script>
+document.querySelectorAll('time').forEach(function(t){var d=new Date(t.dateTime);if(!isNaN(d))t.textContent=d.toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})});
+var b=document.querySelectorAll('[data-f]');
+b.forEach(function(x){x.onclick=function(){b.forEach(function(y){y.setAttribute('aria-pressed',y===x)});document.querySelectorAll('[data-sport]').forEach(function(m){m.hidden=x.dataset.f&&m.dataset.sport!==x.dataset.f})}});
+</script>
+</body>
+</html>
